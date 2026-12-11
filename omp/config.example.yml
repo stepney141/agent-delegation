@@ -1,0 +1,28 @@
+# ~/.omp/agent/config.yml のうち、agent-delegation が前提にする部分の設定例。
+# このファイルは omp から読まれない。必要なキーを自分の config.yml へ書き写す。
+# モデルの ID は作者の環境での割り当てであり、契約しているプロバイダに合わせて書き換える。
+
+# omp/agents/ の各定義が `model: "@<ロール名>"` で参照する8つのロール。
+# analyze_fable、analyze_astra、analyze_carbon は、Claude、GPT、Gemini の3系統に1つずつ割り当てる。
+modelRoles:
+  lead: anthropic/claude-fable-5-2
+  research: anthropic/claude-opus-5-5
+  analyze_fable: anthropic/claude-fable-5-2
+  analyze_astra: openai-codex/gpt-6.2-astra
+  analyze_carbon: google-ai-ultra/gemini-4-carbon:high
+  implement: openai-codex/gpt-6.2-sol
+  plan_review: anthropic/claude-haiku-5-5
+  proofread: google-ai-ultra/gemini-4-hydrogen:high
+
+# lead が researcher と分析者を起動するには、サブエージェントが2世代まで要る（既定値は1）。
+task:
+  maxRecursionDepth: 2
+
+# 任意。定額プランの利用上限に達したとき、同じモデルを API キー経由のプロバイダで呼び直す。
+# 別のモデルへ替えるフォールバックは、SKILL.md が代替を禁じているので設定しない。
+retry:
+  modelFallback: true
+  fallbackOn: usage-limit
+  fallbackChains:
+    google-ai-ultra/*:
+      - google/*
