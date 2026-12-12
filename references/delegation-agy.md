@@ -8,13 +8,13 @@ codexへの委任では`run_command`から`codex exec`を実行し、初見の�
 
 `~/.codex/config.toml`の既定値に依存しないよう`-m`と`-s`は毎回明示する。利用者がeffortを指定したときだけ`-c model_reasoning_effort=<値>`を添える。
 
-- 議論の相手（調査と設計書レビュー）：指示書を一時ファイルに書き、必ず`-s read-only`と`-m gpt-6.2-astra`を明示して標準入力から渡す。
+- 議論の相手（調査と設計書レビュー）：指示書を一時ファイルに書き、必ず`-s read-only`と`-m gpt-6.3-astra`を明示して標準入力から渡す。
   ```console
-  codex exec -C <作業ディレクトリ> -s read-only -m gpt-6.2-astra -o <結果のパス> - < <指示書のパス>
+  codex exec -C <作業ディレクトリ> -s read-only -m gpt-6.3-astra -o <結果のパス> - < <指示書のパス>
   ```
 - 差分のレビュー：通常の差分には`review`サブコマンド（未コミットは`--uncommitted`、主ブランチ比較は`--base <主ブランチ>`）を使う。`-C`と`-s`は`review`より前に置く。`review`サブコマンドは`--uncommitted`や`--base`のような対象指定フラグと独自プロンプトを併用できないため、観点を細かく指定するレビューでは上の「議論の相手」と同じく`review`なしの`codex exec -s read-only`を使う。
   ```console
-  codex exec -C <worktreeのパス> -s read-only -m gpt-6.2-astra -o <結果のパス> review --uncommitted
+  codex exec -C <worktreeのパス> -s read-only -m gpt-6.3-astra -o <結果のパス> review --uncommitted
   ```
 - 初見の読者：`invoke_subagent`で`TypeName: "research"`、`Model: "flash"`を指定し、1段階目は要約の行範囲だけ、2段階目は全文を指定して読ませる。書き直し後の再確認は同じサブエージェントへ`send_message`で送らず、新規に`invoke_subagent`で起動する。
 - 推敲役：`invoke_subagent`で`TypeName: "research"`（`Model`は利用者指定がなければ省略）を新規に起動し、対象ファイルパス（一部改訂なら行範囲）を渡して`read_file`で読ませ、行番号つきの指摘を返させる。

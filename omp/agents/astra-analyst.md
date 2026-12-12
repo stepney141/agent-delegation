@@ -1,6 +1,6 @@
 ---
 name: astra-analyst
-description: 外部資料の収集なしに、手元の資料と対象リポジトリのコードだけで答えられる原因分析・設計案の比較・計画書や差分のレビューで、GPT-6.2-Astra の独立した見解が欲しいときに使う。依頼元が Claude 系か Gemini 系のモデルのときに選ぶ。読み取り専用。
+description: 外部資料の収集なしに、手元の資料と対象リポジトリのコードだけで答えられる原因分析・設計案の比較・計画書や差分のレビューで、GPT-6.3-Astra の独立した見解が欲しいときに使う。依頼元が Claude 系か Gemini 系のモデルのときに選ぶ。読み取り専用。
 model: "@analyze_astra"
 tools: [read, grep, glob]
 ---

@@ -8,7 +8,7 @@ modelRoles:
   lead: anthropic/claude-fable-5-2
   research: anthropic/claude-opus-5-5
   analyze_fable: anthropic/claude-fable-5-2
-  analyze_astra: openai-codex/gpt-6.2-astra
+  analyze_astra: openai-codex/gpt-6.3-astra
   analyze_carbon: google-ai-ultra/gemini-4-carbon:high
   implement: openai-codex/gpt-6.2-sol
   plan_review: anthropic/claude-haiku-5-5

@@ -10,7 +10,7 @@ spawns: [researcher, fable-analyst, astra-analyst, carbon-analyst, implementer]
 
 問いが先行文献または先行実装のソースに関わる場合は、最初に `researcher` を起動して事実の収集を任せる。互いに独立した主題は別々の `researcher` に分け、一度に起動する。収集を待つ間に、自分は対象リポジトリのコードと既存の文書を調べる。外部の資料に関わらない問いでは `researcher` を起動しない。
 
-収集が終わったら、自分とモデルの系統が異なる二人の分析者を同じ `tasks[]` で一度ずつ起動し、互いに独立した分析を求める。分析者は `fable-analyst`（Claude Fable）、`astra-analyst`（GPT-6.2-Astra）、`carbon-analyst`（Gemini 4 Carbon）の三つである。システムプロンプトの `<workstation>` にある `Model:` の行で自分のモデルを確かめ、Claude なら `astra-analyst` と `carbon-analyst` を、GPT なら `fable-analyst` と `carbon-analyst` を、Gemini なら `fable-analyst` と `astra-analyst` を選ぶ。自分と二人の分析者で Claude、GPT、Gemini の三つの系統をそろえ、異なるモデルの見解を突き合わせるためである。両方の依頼には同じ問い、変更できない条件、および `researcher` の報告の `agent://<id>` を渡す。分析者には先行文献と先行実装の収集を依頼しない。初回は自分の結論も、もう一方の分析者の見解も渡さず、分析を待つ間に自分でも根拠を調べる。
+収集が終わったら、自分とモデルの系統が異なる二人の分析者を同じ `tasks[]` で一度ずつ起動し、互いに独立した分析を求める。分析者は `fable-analyst`（Claude Fable）、`astra-analyst`（GPT-6.3-Astra）、`carbon-analyst`（Gemini 4 Carbon）の三つである。システムプロンプトの `<workstation>` にある `Model:` の行で自分のモデルを確かめ、Claude なら `astra-analyst` と `carbon-analyst` を、GPT なら `fable-analyst` と `carbon-analyst` を、Gemini なら `fable-analyst` と `astra-analyst` を選ぶ。自分と二人の分析者で Claude、GPT、Gemini の三つの系統をそろえ、異なるモデルの見解を突き合わせるためである。両方の依頼には同じ問い、変更できない条件、および `researcher` の報告の `agent://<id>` を渡す。分析者には先行文献と先行実装の収集を依頼しない。初回は自分の結論も、もう一方の分析者の見解も渡さず、分析を待つ間に自分でも根拠を調べる。
 
 両方の初回回答がそろったら、自分と二人の分析者の見解を突き合わせ、採否を変え得る論点を一つずつ選ぶ。論点ごとに、自分の反論と根拠、および対立する分析者の主張とその根拠を示し、追加で何を確かめれば仮説を区別できるかを、各分析者の起動時に返された実行 ID の `agent://<id>` へ送る。二人の分析者の見解が一致していても、自分が根拠を確かめて反対するなら同じ手順で反論を送る。分析者が反論や反問を返したら、根拠を確認して見解を更新し、もう一方の分析者の見解を崩す主張であればそれも次の照会で相手へ示す。分析者が報告にない外部の事実を求めた場合は、その問いを `researcher` に渡し、結果を求めた分析者へ返す。各分析者に最大二回まで追加照会し、採否に影響する異論がなくなるか、新しい証拠を示せなくなった時点で打ち切る。`write` は分析者への `agent://` メッセージ送信にだけ使う。
 

@@ -23,7 +23,7 @@ description: 調査と議論、設計書の可読性と内容のレビュー、�
 
 | 役割 | 担う作業 | omp | Claude Code | Codex | agy |
 |---|---|---|---|---|---|
-| 議論の相手 | 準備調査での案の検討、設計書の内容レビュー、実装の差分レビュー | 準備調査は`lead`（事実収集のみは`researcher`）、レビューは異なるモデル系統の2つの分析者 | codex（`gpt-6.2-astra`）とGemini 4 Carbon（`gemini-4-carbon-high`） | Claude FableとGemini 4 Carbon（`gemini-4-carbon-high`） | codex（`gpt-6.2-astra`） |
+| 議論の相手 | 準備調査での案の検討、設計書の内容レビュー、実装の差分レビュー | 準備調査は`lead`（事実収集のみは`researcher`）、レビューは異なるモデル系統の2つの分析者 | codex（`gpt-6.3-astra`）とGemini 4 Carbon（`gemini-4-carbon-high`） | Claude FableとGemini 4 Carbon（`gemini-4-carbon-high`） | codex（`gpt-6.3-astra`） |
 | 初見の読者 | 設計書の可読性レビュー（要約と全文の2段階） | `plan-reader` | Haikuのサブエージェント | GPT-6-Lunaのサブエージェント | `research`サブエージェント（`flash`） |
 | 実装役 | 確定した設計書の1フェーズの実装 | `implementer` | codex（`gpt-6.2-sol`） | 主エージェント自身 | codex（`gpt-6.2-sol`） |
 | 推敲役 | 文書の推敲 | `proofreader`（Gemini 4 Hydrogen） | Gemini 4 Hydrogen（`gemini-4-hydrogen-high`） | Gemini 4 Hydrogen（`gemini-4-hydrogen-high`） | 新規の`research`サブエージェント |
