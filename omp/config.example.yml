@@ -18,11 +18,17 @@ modelRoles:
 task:
   maxRecursionDepth: 2
 
-# 任意。定額プランの利用上限に達したとき、同じモデルを API キー経由のプロバイダで呼び直す。
+# 任意。Google AI Ultra の利用上限に達したとき、同じモデルを別の経路で呼び直す。
+# 1つ目の切り替え先は omp/extensions/agy-provider.ts が登録する Antigravity の CLI（agy）経由、
+# 2つ目は API キー経由（google）である。
 # 別のモデルへ替えるフォールバックは、SKILL.md が代替を禁じているので設定しない。
 retry:
   modelFallback: true
   fallbackOn: usage-limit
   fallbackChains:
-    google-ai-ultra/*:
-      - google/*
+    google-ai-ultra/gemini-4-carbon:
+      - agy/gemini-4-carbon-high
+      - google/gemini-4-carbon:high
+    google-ai-ultra/gemini-4-hydrogen:
+      - agy/gemini-4-hydrogen-high
+      - google/gemini-4-hydrogen:high
