@@ -40,7 +40,8 @@ ln -s ../../../.agents/skills/agent-delegation ~/.gemini/config/skills/agent-del
 
 ompでは、`SKILL.md`の役割表と`references/delegation-omp.md`が名指しする8つのサブエージェント（`lead`、`researcher`、`fable-analyst`、`astra-analyst`、`carbon-analyst`、`implementer`、`plan-reader`、`proofreader`）の定義が必要である。
 この8つの定義、委任先の表、および`agy`プロバイダの拡張を、ompの設定ディレクトリ（`~/.omp/agent/`）へシンボリックリンクで配置する。
-`~/.omp/agent/AGENTS.md`を既に使っている場合は、`~/.omp/agent/AGENTS.md`へのリンク（下記の3行目）は作らず、`omp/AGENTS.md`の内容を既存のファイルへ書き足す。
+`~/.omp/agent/AGENTS.md`を既に使っている場合は、`~/.omp/agent/AGENTS.md`へのリンク（下記の3行目）は作らず、既存のファイルに`@~/.agents/skills/agent-delegation/omp/AGENTS.md`という1行を書き足す。
+ompはこの行を`omp/AGENTS.md`の内容に展開して読み込むので、表を複写せずに済む。
 
 ```console
 mkdir -p ~/.omp/agent/agents ~/.omp/agent/extensions
