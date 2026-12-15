@@ -122,7 +122,9 @@ function buildRequest(context: Context): Request {
 	const readPaths = new Set<unknown>();
 	let handedOver = false;
 	for (const message of messages.slice(last + 1)) {
-		if (message.role === "user") {
+		// omp は、日付と作業ディレクトリの通知や `@` で添付したファイルの中身などを
+		// developer メッセージとして会話に挟む。これも依頼文と同じく agy への入力である。
+		if (message.role === "user" || message.role === "developer") {
 			const text = textOf(message.content);
 			parts.push(text);
 			for (const url of text.match(INTERNAL_URL) ?? []) urls.add(url);
@@ -138,15 +140,13 @@ function buildRequest(context: Context): Request {
 			}
 			if (message.provider !== PROVIDER) handedOver = true;
 			if (said.trim()) parts.push(`# ${message.provider}/${message.model} の応答\n\n${said.trim()}`);
-		} else if (message.role === "toolResult") {
+		} else {
 			const body = textOf(message.content);
 			const call = calls.get(message.toolCallId) ?? message.toolName;
 			if (message.isError && message.toolCallId.startsWith(READ_CALL_PREFIX)) {
 				throw new Error(`agy provider: ${call} failed: ${body}`);
 			}
 			parts.push(`# ${call} の結果${message.isError ? "（エラー）" : ""}\n\n${body}`);
-		} else {
-			throw new Error(`agy provider: unexpected ${message.role} message`);
 		}
 	}
 	if (parts.length === 0) throw new Error("agy provider: nothing to send");
