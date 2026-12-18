@@ -9,7 +9,7 @@ codexへ委任するときはClaude Codeのcodexプラグイン（`openai/codex-
 `~/.codex/config.toml`の既定モデルに依存しないよう、codexの呼び出しでは毎回`--model`を明示する。`--effort`は利用者の指定があるときだけ渡す。
 
 - 議論の相手（調査と設計書レビュー）：後述の補助スクリプト（`codex-companion.mjs`）の`task`を`--write`なし（読み取り専用）かつ`--model gpt-6.3-astra`で起動し、同時に[agy-cli.md](agy-cli.md)に従って`gemini-4-carbon-high`へ同じ依頼を出す。
-- 差分のレビュー：通常のフェーズ差分には`/codex:review --model gpt-6.3-astra`（または補助スクリプトの`review --model gpt-6.3-astra`）、方式や前提まで問い直す場面には`/codex:adversarial-review --model gpt-6.3-astra`を使い、同時に[agy-cli.md](agy-cli.md)に従って`gemini-4-carbon-high`へ差分ファイルと未追跡ファイル一覧を渡す。
+- 差分のレビュー：通常のフェーズ差分には補助スクリプトの`review --model gpt-6.3-astra`、方式や前提まで問い直す場面には同じく`adversarial-review --model gpt-6.3-astra`を使い（`/codex:review`と`/codex:adversarial-review`は利用者だけが起動できる）、同時に[agy-cli.md](agy-cli.md)に従って`gemini-4-carbon-high`へ差分ファイルと未追跡ファイル一覧を渡す。
 - 初見の読者：Agentツールで`model: "haiku"`を指定した汎用サブエージェントを起動し、1段階目は要約の行範囲だけ、2段階目は全文を読ませる。書き直し後の再確認には、新しいサブエージェントを起動する。
 - 実装役：指示書を一時ファイルに書き、補助スクリプトの`task --write --model gpt-6.2-sol --prompt-file <指示書のパス>`で起動する。長い本文を引数に直接埋め込むと権限確認で拒否されることがある。
 - 推敲役：[agy-cli.md](agy-cli.md)に従い、`gemini-4-hydrogen-high`を呼び出して推敲を依頼する。
