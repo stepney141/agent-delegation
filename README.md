@@ -14,7 +14,7 @@ omp、Claude Code、Codex、およびAntigravity（`agy`）の4つの実行環�
 | [references/delegation-omp.md](references/delegation-omp.md) | ompのサブエージェントへ委任するときの手順 |
 | [references/delegation-claude-code.md](references/delegation-claude-code.md) | Claude Codeからcodexとagyへ委任するときの手順 |
 | [references/delegation-codex.md](references/delegation-codex.md) | CodexからClaude Codeとagyへ委任するときの手順 |
-| [references/delegation-agy.md](references/delegation-agy.md) | agyからcodexとサブエージェントへ委任するときの手順 |
+| [references/delegation-agy.md](references/delegation-agy.md) | agyからcodex、Claude Code、およびサブエージェントへ委任するときの手順 |
 | [references/agy-cli.md](references/agy-cli.md) | Claude CodeとCodexからagyのCLIを呼び出す手順 |
 | [omp/AGENTS.md](omp/AGENTS.md) | ompの主エージェントが依頼の種類ごとに選ぶ委任先の表 |
 | [omp/agents/](omp/agents/) | ompのサブエージェント8つの定義 |
