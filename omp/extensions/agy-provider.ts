@@ -3,7 +3,9 @@
 // omp はこのプロバイダのモデルへの要求を `agy -p` の子プロセスへ渡す。
 // agy は自分のツールでファイルを読み、omp には最終応答の本文だけが返る。
 // そのため、エージェント定義の `tools:` は効かず、読み取り専用であることは
-// `--mode plan` が保証する。
+// `--mode plan` が保証する。ヘッドレスでは許可の確認を出せず、許可リストにない
+// コマンドや読み込みが自動で拒否されて応答なしで終わるため、
+// `--dangerously-skip-permissions` で agy のツールの許可をすべて自動承認する。
 //
 // agy へ渡すのは、エージェント定義の本文（システムプロンプトの Role 節）と依頼文である。
 // omp のツールの使い方を述べた残りのシステムプロンプトは、agy には当てはまらないので渡さない。
@@ -242,6 +244,7 @@ async function run(
 			model.id,
 			"--mode",
 			"plan",
+			"--dangerously-skip-permissions",
 			"--output-format",
 			"stream-json",
 		];
