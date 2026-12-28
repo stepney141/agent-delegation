@@ -61,7 +61,7 @@ ompは起動時に拡張を読み込むため、配置した後に新しく始�
 
 - `modelRoles`：8つのロール（`lead`、`research`、`analyze_fable`、`analyze_astra`、`analyze_carbon`、`implement`、`plan_review`、`proofread`）にモデルを割り当てる。モデルのIDは作者の環境のものなので、契約しているプロバイダに合わせて書き換える。
 - `task.maxRecursionDepth`：`lead`が`researcher`と分析者（`fable-analyst`、`astra-analyst`、`carbon-analyst`のうち2つ）を起動するために`2`にする。既定値の`1`では、サブエージェントがさらにサブエージェントを起動できない。
-- `retry`：Google AI Ultraの利用上限に達したとき、同じモデルをまず`agy`経由で、それも利用上限に達していればAPIキー経由で呼び直すための項目であり、設定するかどうかは任意である。APIキー経由の呼び出しは、定額の利用枠ではなく従量制で課金される。
+- `retry`：定額の利用枠が利用上限に達したとき、同じモデルを別の経路で呼び直すための項目であり、設定するかどうかは任意である。設定例では、Google AI Ultraの利用枠（`google-ai-ultra`）で使うGemini 4 CarbonとGemini 4 Hydrogenは、まず`agy`経由で、それも利用上限に達していればAPIキー経由（`google`）で呼び直す。Codexの利用枠（`openai-codex`）で使うGPTのモデルは、APIキー経由（`openai`）で呼び直す。APIキー経由の呼び出しは、定額の利用枠ではなく従量制で課金される。
 
 `omp/config.example.yml`はompから読まれないので、必要なキーを自分の`~/.omp/agent/config.yml`へ書き写す。
 

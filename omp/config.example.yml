@@ -6,7 +6,7 @@
 # analyze_fable、analyze_astra、analyze_carbon は、Claude、GPT、Gemini の3系統に1つずつ割り当てる。
 modelRoles:
   lead: anthropic/claude-fable-5-2
-  research: anthropic/claude-opus-5-5
+  research: anthropic/claude-opus-5-6
   analyze_fable: anthropic/claude-fable-5-2
   analyze_astra: openai-codex/gpt-6.3-astra
   analyze_carbon: google-ai-ultra/gemini-4-carbon:high
@@ -18,9 +18,11 @@ modelRoles:
 task:
   maxRecursionDepth: 2
 
-# 任意。Google AI Ultra の利用上限に達したとき、同じモデルを別の経路で呼び直す。
-# 1つ目の切り替え先は omp/extensions/agy-provider.ts が登録する Antigravity の CLI（agy）経由、
-# 2つ目は API キー経由（google）である。
+# 任意。定額の利用枠が利用上限に達したとき、同じモデルを別の経路で呼び直す。
+# Gemini 4 Carbon と Gemini 4 Hydrogen の1つ目の切り替え先は、omp/extensions/agy-provider.ts が登録する
+# Antigravity の CLI（agy）経由、2つ目は API キー経由（google）である。
+# それ以外の google-ai-ultra のモデルと openai-codex のモデルは、API キー経由（google、openai）へ切り替える。
+# API キー経由の呼び出しは従量制で課金される。
 # 別のモデルへ替えるフォールバックは、SKILL.md が代替を禁じているので設定しない。
 retry:
   modelFallback: true
@@ -32,3 +34,7 @@ retry:
     google-ai-ultra/gemini-4-hydrogen:
       - agy/gemini-4-hydrogen-high
       - google/gemini-4-hydrogen:high
+    google-ai-ultra/*:
+      - google/*
+    openai-codex/*:
+      - openai/*
