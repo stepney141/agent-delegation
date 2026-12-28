@@ -7,7 +7,9 @@ ompとagyでは専用サブエージェントを使うため、本書の手順�
 
 依頼文はリポジトリの外の一時ファイル（`/tmp`の下など）に書き、リポジトリのルートまたは対象worktreeを作業ディレクトリにして`agy`を実行する。
 `agy`は`-p`に続く引数をプロンプトとして扱うため、`-p`の直後にプロンプト文字列を置く。
-ファイルを読み取り専用で開かせるため`--mode plan`を指定し、`--dangerously-skip-permissions`は付けない。
+`--mode plan`を指定し、`--dangerously-skip-permissions`は付けない。
+この指定でも`write_file`による書き込みと、`~/.gemini/antigravity-cli/settings.json`の`permissions.allow`にあるコマンドは実行されるので、ファイルを変更しないことは依頼文の指示だけが支える。そのため、どちらのモデルへの依頼文にも「ファイルを編集せず、答えは最終応答の本文に書く」と明記する。
+`permissions.allow`にないコマンドは自動で拒否され、`agy`はそこで応答を打ち切る。
 
 ```console
 agy -p "<依頼文ファイルの絶対パス> を全文読み、そこに書かれた依頼に答えよ。" --model <モデル名> --mode plan --output-format json > <結果ファイルのパス>
@@ -21,6 +23,7 @@ jq -r '.response' <結果ファイルのパス>
 結果JSONの`status`が`SUCCESS`なら`response`が回答本文、`conversation_id`が会話IDである。
 議論の続きを送るときは、追加の依頼文を新しい一時ファイルに書き、`-r <conversation_id>`を添えて上のコマンドと同じ形式で呼び出す。
 `status`が`SUCCESS`でない場合は`error`の内容を利用者へ伝え、見解や推敲を推測で補ったり完了扱いにしたりしない。
+コマンドの拒否で打ち切られたときは、`status`が`SUCCESS`のまま`response`が空になり、`denied_actions`に拒否された操作が入る。この場合も失敗として同じように扱う。
 `agy`は応答を返すと終了するため、常駐プロセスを停止する後処理は不要である。
 
 ## 依頼文の書き方
