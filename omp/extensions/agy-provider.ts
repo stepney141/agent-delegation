@@ -22,20 +22,29 @@
 //
 // このプロバイダは `retry.fallbackChains` の切り替え先として、作業の途中から呼ばれることがある。
 // そのときは、切り替わる前のモデルが残した応答とツールの結果も、依頼文と同じファイルに並べて渡す。
+//
+// 利用枠の残りは `agy usage` から読み取り、omp の `/usage` と `omp usage` に `agy` の項目として出す。
+//
+// agy は定額の利用枠で動き、応答ごとの料金を返さない。omp に出す金額は、agy が報告したトークン数を
+// API キー経由（`google`）の同じモデルの単価で換算した値であり、請求額ではない。
 
-import { spawn } from "node:child_process";
+import { execFile, spawn } from "node:child_process";
 import { randomUUID } from "node:crypto";
 import * as fs from "node:fs/promises";
 import * as os from "node:os";
 import * as path from "node:path";
 import * as readline from "node:readline";
+import { promisify } from "node:util";
 import {
 	type AssistantMessage,
 	AssistantMessageEventStream,
 	type Context,
 	type Model,
 	type SimpleStreamOptions,
+	type UsageLimit,
+	type UsageProvider,
 } from "@oh-my-pi/pi-ai";
+import { calculateCost, getBundledModel } from "@oh-my-pi/pi-catalog";
 import type { ExtensionAPI } from "@oh-my-pi/pi-coding-agent";
 
 const PROVIDER = "agy";
@@ -63,6 +72,31 @@ interface AgyResult {
 	error?: unknown;
 	usage?: AgyUsage;
 }
+
+/** `agy usage --output-format json` の出力のうち、利用枠の残りを読むのに使う部分。 */
+interface AgyQuota {
+	status: string;
+	error?: unknown;
+	command?: {
+		data: {
+			groups: {
+				name: string;
+				/** agy は値が 0 の `remaining_fraction` と、未定の `reset_time` を出力しない。 */
+				buckets: { id: string; remaining_fraction?: number; reset_time?: string }[];
+			}[];
+		};
+	};
+}
+
+/**
+ * このプロバイダのモデル（Gemini 4 Carbon と Gemini 4 Hydrogen）が消費する利用枠の、
+ * `agy usage` でのバケット ID と、omp に表示する期間。
+ * Claude と GPT のモデルの利用枠は、このプロバイダからは消費されないので報告しない。
+ */
+const QUOTA_WINDOWS: Record<string, { id: string; label: string; durationMs: number }> = {
+	"gemini-5h": { id: "5h", label: "5 Hour", durationMs: 5 * 3_600_000 },
+	"gemini-weekly": { id: "weekly", label: "Weekly", durationMs: 7 * 86_400_000 },
+};
 
 type AgyEvent =
 	| { event: "init"; conversation_id: string }
@@ -374,6 +408,7 @@ async function run(
 			output.usage.output = result.usage.output_tokens;
 			output.usage.cacheRead = result.usage.cache_read_tokens;
 			output.usage.totalTokens = result.usage.total_tokens;
+			calculateCost(model, output.usage, output.timestamp);
 		}
 		if (result.status !== "SUCCESS" || !result.response) {
 			throw new Error(`agy returned status ${result.status}: ${JSON.stringify(result.error ?? stderr.trim())}`);
@@ -396,14 +431,55 @@ async function run(
 	}
 }
 
-function agyModel(id: string, name: string) {
+const usage: UsageProvider = {
+	id: PROVIDER,
+	async fetchUsage(params) {
+		const { stdout } = await promisify(execFile)("agy", ["usage", "--output-format", "json"], {
+			signal: params.signal,
+		});
+		const quota = JSON.parse(stdout) as AgyQuota;
+		if (quota.status !== "SUCCESS" || !quota.command) {
+			throw new Error(`agy usage returned status ${quota.status}: ${JSON.stringify(quota.error)}`);
+		}
+		const limits: UsageLimit[] = [];
+		for (const group of quota.command.data.groups) {
+			for (const bucket of group.buckets) {
+				const window = QUOTA_WINDOWS[bucket.id];
+				if (!window) continue;
+				const remainingFraction = bucket.remaining_fraction ?? 0;
+				limits.push({
+					id: `${PROVIDER}:${bucket.id}`,
+					label: group.name,
+					scope: { provider: PROVIDER, windowId: window.id },
+					window: bucket.reset_time ? { ...window, resetsAt: Date.parse(bucket.reset_time) } : window,
+					amount: {
+						unit: "percent",
+						used: (1 - remainingFraction) * 100,
+						limit: 100,
+						usedFraction: 1 - remainingFraction,
+						remainingFraction,
+					},
+				});
+			}
+		}
+		if (limits.length !== Object.keys(QUOTA_WINDOWS).length) {
+			throw new Error(`agy usage did not report every quota of ${Object.keys(QUOTA_WINDOWS).join(", ")}`);
+		}
+		return { provider: PROVIDER, fetchedAt: Date.now(), limits };
+	},
+};
+
+/** `apiModelId` は、API キー経由（`google`）で同じモデルを呼ぶときの ID であり、単価をそこから取る。 */
+function agyModel(id: string, name: string, apiModelId: string) {
+	const apiModel = getBundledModel("google", apiModelId);
+	if (!apiModel) throw new Error(`agy provider: omp has no price for google/${apiModelId}`);
 	return {
 		id,
 		name,
 		// 推論の強さは agy のモデル名（末尾の -high など）で決まり、omp からは変えられない。
 		reasoning: false,
 		input: ["text" as const],
-		cost: { input: 0, output: 0, cacheRead: 0, cacheWrite: 0 },
+		cost: apiModel.cost,
 		contextWindow: 1_000_000,
 		maxTokens: 65_536,
 	};
@@ -412,17 +488,19 @@ function agyModel(id: string, name: string) {
 export default function (pi: ExtensionAPI) {
 	pi.registerProvider(PROVIDER, {
 		// 必須のメタデータ。通信は streamSimple が担うので、この URL とキーは使われない。
+		// キーが空だと omp は利用枠の取得（usage）を呼ばないので、空でない文字列を置く。
 		baseUrl: "https://agy-cli.invalid/",
 		apiKey: "unused-by-extension",
 		api: API,
+		usage,
 		streamSimple(model, context, options) {
 			const stream = new AssistantMessageEventStream();
 			void run(stream, model, context, options);
 			return stream;
 		},
 		models: [
-			agyModel("gemini-4-carbon-high", "Gemini 4 Carbon (High) via agy"),
-			agyModel("gemini-4-hydrogen-high", "Gemini 4 Hydrogen (High) via agy"),
+			agyModel("gemini-4-carbon-high", "Gemini 4 Carbon (High) via agy", "gemini-4-carbon"),
+			agyModel("gemini-4-hydrogen-high", "Gemini 4 Hydrogen (High) via agy", "gemini-4-hydrogen"),
 		],
 	});
 }
